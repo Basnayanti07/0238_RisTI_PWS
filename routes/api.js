@@ -5,6 +5,7 @@ const auth = require("../middleware/authMiddleware");
 const authController = require("../controller/authController");
 const universitasController = require("../controller/universitasController");
 const kategoriController = require("../controller/kategoriController");
+const jenisKaryaController = require("../controller/jenisKaryaController");
 
 // Auth (publik)
 router.post("/auth/register", authController.register);
@@ -31,5 +32,12 @@ router.get("/kategori/:id", auth(), kategoriController.show);
 router.post("/kategori", auth("admin"), kategoriController.store);
 router.put("/kategori/:id", auth("admin"), kategoriController.update);
 router.delete("/kategori/:id", auth("admin"), kategoriController.destroy);
+
+// Jenis karya: baca untuk semua peran, kelola khusus admin
+router.get("/jenis-karya", auth(), jenisKaryaController.index);
+router.get("/jenis-karya/:id", auth(), jenisKaryaController.show);
+router.post("/jenis-karya", auth("admin"), jenisKaryaController.store);
+router.put("/jenis-karya/:id", auth("admin"), jenisKaryaController.update);
+router.delete("/jenis-karya/:id", auth("admin"), jenisKaryaController.destroy);
 
 module.exports = router;

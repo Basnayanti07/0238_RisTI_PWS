@@ -18,3 +18,9 @@ Proyek ini adalah tugas akhir mata kuliah **Pengembangan Web Service**, dibangun
 - [x] Middleware autentikasi dan otorisasi role, logout, dan data akun (`POST /api/auth/logout`, `GET /api/auth/me`)
 - [x] CRUDS Universitas: daftar publik dan kelola admin dengan pencarian (`/api/universitas`, `/api/admin/universitas`)
 - [x] CRUDS Kategori: baca semua peran, kelola admin, dengan pencarian (`/api/kategori`)
+- [x] CRUDS Jenis Karya: baca semua peran, kelola admin, dengan pencarian (`/api/jenis-karya`)
+
+
+## Log Progres
+
+- **Jumat, 25 Desember 2026**: setup proyek Express, koneksi PostgreSQL dengan Sequelize, 9 model dan relasi, seeder data awal, autentikasi (register, login, refresh token, logout, middleware role), serta CRUDS universitas, kategori, dan jenis karya.
