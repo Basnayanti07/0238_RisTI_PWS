@@ -1,24 +1,28 @@
 const bcrypt = require("bcrypt");
+const { Op } = require("sequelize");
 const db = require("../models");
 const { sukses, gagal } = require("../helpers/respon");
 const { teks, emailValid, hanyaAngka } = require("../helpers/validasi");
+const token = require("../helpers/token");
 
 /**
  * Data akun yang dikirim ke client. password_hash tidak pernah ikut dikirim.
+ * Mahasiswa dan admin ada di tabel users, reviewer ada di tabel reviewer.
  */
-async function dataPengguna(id) {
-  const user = await db.User.findByPk(id, {
+async function dataPengguna(id, role) {
+  const model = role === "reviewer" ? db.Reviewer : db.User;
+  const akun = await model.findByPk(id, {
     include: [{ model: db.Universitas, as: "universitas", attributes: ["id", "nama"] }]
   });
 
   return {
-    id: user.id,
-    nama: user.nama,
-    nim: user.nim,
-    email: user.email,
-    role: user.role,
-    universitas_id: user.universitas ? user.universitas.id : null,
-    universitas: user.universitas ? user.universitas.nama : null
+    id: akun.id,
+    nama: akun.nama,
+    nim: role === "reviewer" ? null : akun.nim,
+    email: akun.email,
+    role,
+    universitas_id: akun.universitas ? akun.universitas.id : null,
+    universitas: akun.universitas ? akun.universitas.nama : null
   };
 }
 
@@ -87,7 +91,7 @@ const register = async (req, res) => {
       role: "mahasiswa"
     });
 
-    return sukses(res, 201, "Registrasi berhasil, silakan masuk", await dataPengguna(user.id));
+    return sukses(res, 201, "Registrasi berhasil, silakan masuk", await dataPengguna(user.id, "mahasiswa"));
   } catch (error) {
     // Dua pendaftaran bersamaan dengan email/NIM sama tetap ditolak oleh UNIQUE di database.
     if (error.name === "SequelizeUniqueConstraintError") {
@@ -98,4 +102,71 @@ const register = async (req, res) => {
   }
 };
 
-module.exports = { register };
+/**
+ * POST /api/auth/login
+ * Body: email, password
+ * Satu form login untuk tiga peran (SRS REQ-05..07). Akun dicari di tabel users
+ * (mahasiswa dan admin), lalu di tabel reviewer. Peran ditentukan dari data akun.
+ * Mengembalikan access token, refresh token, dan data pengguna.
+ */
+const login = async (req, res) => {
+  try {
+    const email = teks(req.body.email).toLowerCase();
+    const password = req.body.password === undefined ? "" : String(req.body.password);
+
+    if (!email || !password) {
+      return gagal(res, 422, "Email dan password wajib diisi");
+    }
+    if (!emailValid(email)) {
+      return gagal(res, 422, "Format email tidak valid");
+    }
+
+    let akun = null;
+
+    // 1) Tabel users: mahasiswa dan admin.
+    const user = await db.User.findOne({ where: { email } });
+    if (user && (await bcrypt.compare(password, user.password_hash))) {
+      akun = { id: user.id, role: user.role };
+    }
+
+    // 2) Tabel reviewer (email unik di kedua tabel, BR-07).
+    if (!user) {
+      const reviewer = await db.Reviewer.findOne({ where: { email } });
+      if (reviewer && (await bcrypt.compare(password, reviewer.password_hash))) {
+        akun = { id: reviewer.id, role: "reviewer" };
+      }
+    }
+
+    // REQ-06: pesan sama untuk email tidak terdaftar dan password salah,
+    // agar tidak membocorkan email mana yang terdaftar.
+    if (!akun) {
+      return gagal(res, 401, "Email atau password salah");
+    }
+
+    // Refresh token yang sudah kedaluwarsa dibersihkan setiap ada login.
+    await db.RefreshToken.destroy({ where: { expires_at: { [Op.lt]: new Date() } } });
+
+    const refreshToken = token.buatRefreshToken();
+    await db.RefreshToken.create({
+      user_id: akun.role === "reviewer" ? null : akun.id,
+      reviewer_id: akun.role === "reviewer" ? akun.id : null,
+      token_hash: token.hashToken(refreshToken),
+      expires_at: token.kedaluwarsaRefreshToken()
+    });
+
+    const accessToken = token.buatAccessToken(akun.id, akun.role);
+
+    return sukses(res, 200, "Login berhasil", {
+      access_token: accessToken,
+      refresh_token: refreshToken,
+      token_type: "Bearer",
+      expires_in: token.masaAccessToken(accessToken),
+      user: await dataPengguna(akun.id, akun.role)
+    });
+  } catch (error) {
+    console.error("login:", error);
+    return gagal(res, 500, "Terjadi kesalahan pada server");
+  }
+};
+
+module.exports = { register, login };

@@ -13,3 +13,4 @@ Proyek ini adalah tugas akhir mata kuliah **Pengembangan Web Service**, dibangun
 - [x] Model dan relasi 9 tabel (universitas, kategori, jenis_karya, users, reviewer, karya, koleksi, karya_pilihan, refresh_tokens)
 - [x] Seeder data awal: 9 universitas (PDDikti) dan akun admin
 - [x] Register mahasiswa (`POST /api/auth/register`)
+- [x] Login 3 peran dengan access token (JWT) dan refresh token (`POST /api/auth/login`)
