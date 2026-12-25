@@ -17,3 +17,4 @@ Proyek ini adalah tugas akhir mata kuliah **Pengembangan Web Service**, dibangun
 - [x] Refresh token untuk access token baru (`POST /api/auth/refresh`)
 - [x] Middleware autentikasi dan otorisasi role, logout, dan data akun (`POST /api/auth/logout`, `GET /api/auth/me`)
 - [x] CRUDS Universitas: daftar publik dan kelola admin dengan pencarian (`/api/universitas`, `/api/admin/universitas`)
+- [x] CRUDS Kategori: baca semua peran, kelola admin, dengan pencarian (`/api/kategori`)
