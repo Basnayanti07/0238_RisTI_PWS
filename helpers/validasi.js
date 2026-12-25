@@ -16,4 +16,9 @@ function hanyaAngka(nilai) {
   return /^\d+$/.test(nilai);
 }
 
-module.exports = { teks, emailValid, hanyaAngka };
+// Mengambil id dari parameter URL (misalnya /universitas/:id). null jika bukan bilangan bulat positif.
+function idDariParam(nilai) {
+  return /^[1-9]\d{0,9}$/.test(String(nilai)) ? Number(nilai) : null;
+}
+
+module.exports = { teks, emailValid, hanyaAngka, idDariParam };
