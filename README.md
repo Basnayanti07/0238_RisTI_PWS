@@ -14,3 +14,4 @@ Proyek ini adalah tugas akhir mata kuliah **Pengembangan Web Service**, dibangun
 - [x] Seeder data awal: 9 universitas (PDDikti) dan akun admin
 - [x] Register mahasiswa (`POST /api/auth/register`)
 - [x] Login 3 peran dengan access token (JWT) dan refresh token (`POST /api/auth/login`)
+- [x] Refresh token untuk access token baru (`POST /api/auth/refresh`)

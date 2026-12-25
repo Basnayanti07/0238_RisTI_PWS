@@ -169,4 +169,48 @@ const login = async (req, res) => {
   }
 };
 
-module.exports = { register, login };
+/**
+ * POST /api/auth/refresh
+ * Body: refresh_token
+ * Menerbitkan access token baru tanpa login ulang (SRS REQ-08). Jika refresh token
+ * tidak dikenal atau sudah kedaluwarsa, client harus login ulang (REQ-09).
+ */
+const refresh = async (req, res) => {
+  try {
+    const refreshToken = teks(req.body.refresh_token);
+    if (!refreshToken) {
+      return gagal(res, 401, "Sesi berakhir, silakan masuk kembali");
+    }
+
+    const tersimpan = await db.RefreshToken.findOne({
+      where: { token_hash: token.hashToken(refreshToken) },
+      include: [{ model: db.User, as: "user", attributes: ["id", "role"] }]
+    });
+
+    if (!tersimpan) {
+      return gagal(res, 401, "Sesi berakhir, silakan masuk kembali");
+    }
+    if (tersimpan.expires_at < new Date()) {
+      await tersimpan.destroy();
+      return gagal(res, 401, "Sesi berakhir, silakan masuk kembali");
+    }
+
+    // Pemilik token: reviewer (reviewer_id) atau mahasiswa/admin (user_id, peran dari tabel users).
+    const [id, role] = tersimpan.reviewer_id
+      ? [tersimpan.reviewer_id, "reviewer"]
+      : [tersimpan.user.id, tersimpan.user.role];
+
+    const accessToken = token.buatAccessToken(id, role);
+
+    return sukses(res, 200, "Token diperbarui", {
+      access_token: accessToken,
+      token_type: "Bearer",
+      expires_in: token.masaAccessToken(accessToken)
+    });
+  } catch (error) {
+    console.error("refresh:", error);
+    return gagal(res, 500, "Terjadi kesalahan pada server");
+  }
+};
+
+module.exports = { register, login, refresh };
