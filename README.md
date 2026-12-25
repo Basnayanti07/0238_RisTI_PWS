@@ -9,3 +9,5 @@ Proyek ini adalah tugas akhir mata kuliah **Pengembangan Web Service**, dibangun
 ## Progress
 
 - [x] Setup proyek Express
+- [x] Koneksi PostgreSQL dengan Sequelize
+- [x] Model dan relasi 9 tabel (universitas, kategori, jenis_karya, users, reviewer, karya, koleksi, karya_pilihan, refresh_tokens)
