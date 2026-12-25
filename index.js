@@ -43,6 +43,7 @@ app.get("/", (req, res) => {
 });
 
 // Di Vercel, app diekspor dan dijalankan sebagai serverless function.
+app.use("/api", require("./routes/api"));
 // Di laptop, app dijalankan langsung dengan "npm start".
 if (require.main === module) {
   const PORT = process.env.PORT || 3000;

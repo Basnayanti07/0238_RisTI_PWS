@@ -8,7 +8,7 @@ module.exports = (sequelize, DataTypes) => {
       id: { type: DataTypes.INTEGER, primaryKey: true, autoIncrement: true },
       universitas_id: { type: DataTypes.INTEGER, allowNull: true },
       nama: { type: DataTypes.STRING(100), allowNull: false },
-      nim: { type: DataTypes.CHAR(11), allowNull: true },
+      nim: { type: DataTypes.STRING(11), allowNull: true },
       email: { type: DataTypes.STRING(100), allowNull: false },
       password_hash: { type: DataTypes.STRING(255), allowNull: false },
       role: {
