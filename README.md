@@ -15,3 +15,4 @@ Proyek ini adalah tugas akhir mata kuliah **Pengembangan Web Service**, dibangun
 - [x] Register mahasiswa (`POST /api/auth/register`)
 - [x] Login 3 peran dengan access token (JWT) dan refresh token (`POST /api/auth/login`)
 - [x] Refresh token untuk access token baru (`POST /api/auth/refresh`)
+- [x] Middleware autentikasi dan otorisasi role, logout, dan data akun (`POST /api/auth/logout`, `GET /api/auth/me`)

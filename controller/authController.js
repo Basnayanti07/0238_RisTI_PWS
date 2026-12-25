@@ -213,4 +213,45 @@ const refresh = async (req, res) => {
   }
 };
 
-module.exports = { register, login, refresh };
+/**
+ * POST /api/auth/logout   (butuh access token)
+ * Body: refresh_token
+ * Menghapus refresh token milik akun yang sedang login dari database (SRS REQ-10),
+ * sehingga token itu tidak bisa dipakai lagi untuk meminta access token baru.
+ */
+const logout = async (req, res) => {
+  try {
+    const refreshToken = teks(req.body.refresh_token);
+    const kolomPemilik = req.user.role === "reviewer" ? "reviewer_id" : "user_id";
+
+    if (refreshToken) {
+      await db.RefreshToken.destroy({
+        where: { token_hash: token.hashToken(refreshToken), [kolomPemilik]: req.user.id }
+      });
+    }
+
+    return sukses(res, 200, "Berhasil keluar");
+  } catch (error) {
+    console.error("logout:", error);
+    return gagal(res, 500, "Terjadi kesalahan pada server");
+  }
+};
+
+/**
+ * GET /api/auth/me   (butuh access token)
+ * Data akun yang sedang login, dipakai halaman profil.
+ */
+const me = async (req, res) => {
+  try {
+    const model = req.user.role === "reviewer" ? db.Reviewer : db.User;
+    if (!(await model.findByPk(req.user.id))) {
+      return gagal(res, 401, "Akun tidak ditemukan, silakan masuk kembali");
+    }
+    return sukses(res, 200, "Data akun", await dataPengguna(req.user.id, req.user.role));
+  } catch (error) {
+    console.error("me:", error);
+    return gagal(res, 500, "Terjadi kesalahan pada server");
+  }
+};
+
+module.exports = { register, login, refresh, logout, me };
