@@ -20,6 +20,7 @@ Proyek ini adalah tugas akhir mata kuliah **Pengembangan Web Service**, dibangun
 - [x] CRUDS Kategori: baca semua peran, kelola admin, dengan pencarian (`/api/kategori`)
 - [x] CRUDS Jenis Karya: baca semua peran, kelola admin, dengan pencarian (`/api/jenis-karya`)
 - [x] CRUDS Reviewer oleh admin dengan pencarian (`/api/admin/reviewer`)
+- [x] Middleware upload PDF (Multer, maks. 10 MB, cek isi file PDF) dan penyimpanan file
 
 
 ## Log Progres
