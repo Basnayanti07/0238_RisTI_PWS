@@ -28,7 +28,9 @@ Proyek ini adalah tugas akhir mata kuliah **Pengembangan Web Service**, dibangun
 - [x] CRUDS Koleksi pribadi mahasiswa dengan catatan dan pencarian (`/api/koleksi`)
 - [x] CRUDS Karya Pilihan (banner Beranda) dengan lima warna tetap dan pencarian (`/api/karya-pilihan`)
 - [x] Dashboard admin: ringkasan jumlah universitas, reviewer, mahasiswa, dan karya per status (`GET /api/admin/stats`)
+- [x] Penanganan error global: 404 JSON, JSON tidak valid (400), body terlalu besar (413), dan error server (500)
 
 ## Log Progres
 
 - **Jumat, 25 Desember 2026**: setup proyek Express, koneksi PostgreSQL dengan Sequelize, 9 model dan relasi, seeder data awal, autentikasi (register, login, refresh token, logout, middleware role), serta CRUDS universitas, kategori, dan jenis karya.
+- **Sabtu, 26 Desember 2026**: CRUDS reviewer, upload PDF dengan Multer, unggah karya dengan pemilihan reviewer otomatis, daftar/cari/detail/unduh karya, Karya Saya (ubah dan hapus), review setujui/tolak, koleksi, karya pilihan, dashboard admin, dan error handler global.

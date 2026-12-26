@@ -1,6 +1,7 @@
 require("dotenv").config({ quiet: true });
 const express = require("express");
 const connectDatabase = require("./config/db");
+const { gagal } = require("./helpers/respon");
 
 const app = express();
 
@@ -42,8 +43,28 @@ app.get("/", (req, res) => {
   });
 });
 
-// Di Vercel, app diekspor dan dijalankan sebagai serverless function.
 app.use("/api", require("./routes/api"));
+
+// 404 dalam format JSON untuk endpoint yang tidak dikenal (pengganti halaman HTML bawaan Express).
+app.use((req, res) => {
+  return gagal(res, 404, "Endpoint tidak ditemukan");
+});
+
+// Error handler global: error yang tidak tertangani di controller tetap dibalas JSON.
+// Express mengenali error handler dari jumlah parameternya (4), jadi "next" tetap ditulis.
+// eslint-disable-next-line no-unused-vars
+app.use((error, req, res, next) => {
+  if (error.type === "entity.parse.failed") {
+    return gagal(res, 400, "Format JSON tidak valid");
+  }
+  if (error.type === "entity.too.large") {
+    return gagal(res, 413, "Ukuran data terlalu besar");
+  }
+  console.error("Error tidak tertangani:", error);
+  return gagal(res, 500, "Terjadi kesalahan pada server");
+});
+
+// Di Vercel, app diekspor dan dijalankan sebagai serverless function.
 // Di laptop, app dijalankan langsung dengan "npm start".
 if (require.main === module) {
   const PORT = process.env.PORT || 3000;
