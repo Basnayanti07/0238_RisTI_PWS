@@ -6,6 +6,7 @@ const authController = require("../controller/authController");
 const universitasController = require("../controller/universitasController");
 const kategoriController = require("../controller/kategoriController");
 const jenisKaryaController = require("../controller/jenisKaryaController");
+const reviewerController = require("../controller/reviewerController");
 
 // Auth (publik)
 router.post("/auth/register", authController.register);
@@ -39,5 +40,12 @@ router.get("/jenis-karya/:id", auth(), jenisKaryaController.show);
 router.post("/jenis-karya", auth("admin"), jenisKaryaController.store);
 router.put("/jenis-karya/:id", auth("admin"), jenisKaryaController.update);
 router.delete("/jenis-karya/:id", auth("admin"), jenisKaryaController.destroy);
+
+// Admin: kelola akun reviewer
+router.get("/admin/reviewer", auth("admin"), reviewerController.index);
+router.get("/admin/reviewer/:id", auth("admin"), reviewerController.show);
+router.post("/admin/reviewer", auth("admin"), reviewerController.store);
+router.put("/admin/reviewer/:id", auth("admin"), reviewerController.update);
+router.delete("/admin/reviewer/:id", auth("admin"), reviewerController.destroy);
 
 module.exports = router;

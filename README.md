@@ -19,6 +19,7 @@ Proyek ini adalah tugas akhir mata kuliah **Pengembangan Web Service**, dibangun
 - [x] CRUDS Universitas: daftar publik dan kelola admin dengan pencarian (`/api/universitas`, `/api/admin/universitas`)
 - [x] CRUDS Kategori: baca semua peran, kelola admin, dengan pencarian (`/api/kategori`)
 - [x] CRUDS Jenis Karya: baca semua peran, kelola admin, dengan pencarian (`/api/jenis-karya`)
+- [x] CRUDS Reviewer oleh admin dengan pencarian (`/api/admin/reviewer`)
 
 
 ## Log Progres
