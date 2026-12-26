@@ -11,6 +11,7 @@ const reviewerController = require("../controller/reviewerController");
 const karyaController = require("../controller/karyaController");
 const reviewController = require("../controller/reviewController");
 const koleksiController = require("../controller/koleksiController");
+const karyaPilihanController = require("../controller/karyaPilihanController");
 
 // Auth (publik)
 router.post("/auth/register", authController.register);
@@ -70,5 +71,11 @@ router.get("/koleksi", auth("mahasiswa"), koleksiController.index);
 router.post("/koleksi", auth("mahasiswa"), koleksiController.store);
 router.put("/koleksi/:id", auth("mahasiswa"), koleksiController.update);
 router.delete("/koleksi/:id", auth("mahasiswa"), koleksiController.destroy);
+
+// Karya pilihan (banner Beranda): baca untuk semua peran, kelola khusus admin
+router.get("/karya-pilihan", auth(), karyaPilihanController.index);
+router.post("/karya-pilihan", auth("admin"), karyaPilihanController.store);
+router.put("/karya-pilihan/:id", auth("admin"), karyaPilihanController.update);
+router.delete("/karya-pilihan/:id", auth("admin"), karyaPilihanController.destroy);
 
 module.exports = router;
