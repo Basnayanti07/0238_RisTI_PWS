@@ -253,4 +253,128 @@ const berkas = async (req, res) => {
   }
 };
 
-module.exports = { index, show, berkas, store };
+/**
+ * Karya milik mahasiswa yang sedang login.
+ * 404 bila karya tidak ada, 403 bila karya milik mahasiswa lain (BR-11).
+ */
+async function karyaMilik(req, res) {
+  const id = idDariParam(req.params.id);
+  const karya = id && (await db.Karya.findByPk(id));
+  if (!karya) {
+    gagal(res, 404, "Karya tidak ditemukan");
+    return null;
+  }
+  if (karya.user_id !== req.user.id) {
+    gagal(res, 403, "Anda hanya dapat mengelola karya milik sendiri");
+    return null;
+  }
+  return karya;
+}
+
+/**
+ * GET /api/karya/saya?q=   (mahasiswa)
+ * Karya milik sendiri beserta status dan alasan penolakan, tanpa identitas reviewer (REQ-22, REQ-29).
+ */
+const saya = async (req, res) => {
+  try {
+    const where = { user_id: req.user.id };
+    const q = teks(req.query.q);
+    if (q) where.judul = { [Op.iLike]: `%${q}%` };
+
+    const karya = await db.Karya.findAll({
+      attributes: ["id", "judul", "abstrak", "tahun", "status", "alasan_penolakan", "kategori_id", "jenis_id", "created_at", "updated_at"],
+      include: [
+        { model: db.Kategori, as: "kategori", attributes: ["nama"] },
+        { model: db.JenisKarya, as: "jenis", attributes: ["nama"] }
+      ],
+      where,
+      order: [["created_at", "DESC"], ["id", "DESC"]]
+    });
+
+    const data = karya.map((k) => ({
+      id: k.id,
+      judul: k.judul,
+      abstrak: k.abstrak,
+      tahun: k.tahun,
+      status: k.status,
+      alasan_penolakan: k.alasan_penolakan,
+      kategori_id: k.kategori_id,
+      kategori: k.kategori.nama,
+      jenis_id: k.jenis_id,
+      jenis: k.jenis.nama,
+      created_at: k.created_at,
+      updated_at: k.updated_at
+    }));
+    return sukses(res, 200, "Daftar karya saya", data);
+  } catch (error) {
+    console.error("karya.saya:", error);
+    return gagal(res, 500, "Terjadi kesalahan pada server");
+  }
+};
+
+/**
+ * PUT /api/karya/:id   (mahasiswa pemilik, multipart/form-data)
+ * Field sama dengan unggah; file PDF baru bersifat opsional.
+ * Status kembali Menunggu, alasan penolakan dihapus, reviewer tetap sama (REQ-27, BR-11).
+ */
+const update = async (req, res) => {
+  let fileBaru = null;
+  try {
+    const karya = await karyaMilik(req, res);
+    if (!karya) return;
+
+    const { data, pesan } = await validasiForm(req.body, req.file, false);
+    if (pesan) return gagal(res, 422, pesan);
+
+    const fileLama = karya.berkas;
+    if (req.file) {
+      fileBaru = await penyimpanan.simpanPdf(req.file.buffer);
+    }
+
+    await karya.update({
+      ...data,
+      berkas: fileBaru || fileLama,
+      status: "Menunggu",
+      alasan_penolakan: null
+    });
+
+    // File lama baru dihapus setelah data berhasil diubah.
+    if (fileBaru) await penyimpanan.hapusPdf(fileLama);
+
+    return sukses(res, 200, "Karya berhasil diubah dan menunggu review ulang", {
+      id: karya.id,
+      judul: karya.judul,
+      tahun: karya.tahun,
+      kategori_id: karya.kategori_id,
+      jenis_id: karya.jenis_id,
+      status: karya.status
+    });
+  } catch (error) {
+    if (fileBaru) await penyimpanan.hapusPdf(fileBaru);
+    console.error("karya.update:", error);
+    return gagal(res, 500, "Terjadi kesalahan pada server");
+  }
+};
+
+/**
+ * DELETE /api/karya/:id   (mahasiswa pemilik)
+ * Menghapus karya beserta file PDF; koleksi dan karya pilihan terkait ikut terhapus
+ * lewat ON DELETE CASCADE (REQ-28, BR-11).
+ */
+const destroy = async (req, res) => {
+  try {
+    const karya = await karyaMilik(req, res);
+    if (!karya) return;
+
+    const fileLama = karya.berkas;
+    await karya.destroy();
+    await penyimpanan.hapusPdf(fileLama);
+
+    return sukses(res, 200, "Karya berhasil dihapus");
+  } catch (error) {
+    console.error("karya.destroy:", error);
+    return gagal(res, 500, "Terjadi kesalahan pada server");
+  }
+};
+
+module.exports = { index, show, berkas, store, saya, update, destroy };

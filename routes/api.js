@@ -51,9 +51,12 @@ router.put("/admin/reviewer/:id", auth("admin"), reviewerController.update);
 router.delete("/admin/reviewer/:id", auth("admin"), reviewerController.destroy);
 
 // Karya
+router.get("/karya/saya", auth("mahasiswa"), karyaController.saya);
 router.get("/karya", auth(), karyaController.index);
 router.get("/karya/:id", auth(), karyaController.show);
 router.get("/karya/:id/berkas", auth(), karyaController.berkas);
 router.post("/karya", auth("mahasiswa"), uploadPdf, karyaController.store);
+router.put("/karya/:id", auth("mahasiswa"), uploadPdf, karyaController.update);
+router.delete("/karya/:id", auth("mahasiswa"), karyaController.destroy);
 
 module.exports = router;
