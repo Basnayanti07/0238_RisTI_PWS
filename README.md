@@ -22,6 +22,7 @@ Proyek ini adalah tugas akhir mata kuliah **Pengembangan Web Service**, dibangun
 - [x] CRUDS Reviewer oleh admin dengan pencarian (`/api/admin/reviewer`)
 - [x] Middleware upload PDF (Multer, maks. 10 MB, cek isi file PDF) dan penyimpanan file
 - [x] Unggah karya oleh mahasiswa dengan pemilihan reviewer otomatis (`POST /api/karya`)
+- [x] Daftar, pencarian, filter, detail, dan unduh PDF karya Disetujui (`GET /api/karya`, `/api/karya/:id`, `/api/karya/:id/berkas`)
 
 
 ## Log Progres

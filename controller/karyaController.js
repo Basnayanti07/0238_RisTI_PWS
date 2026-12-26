@@ -1,9 +1,56 @@
-const { QueryTypes } = require("sequelize");
+const { Op, QueryTypes } = require("sequelize");
 const db = require("../models");
 const { sukses, gagal } = require("../helpers/respon");
-const { teks, hanyaAngka } = require("../helpers/validasi");
+const { teks, hanyaAngka, idDariParam } = require("../helpers/validasi");
 const { isiPdfValid } = require("../middleware/uploadMiddleware");
 const penyimpanan = require("../helpers/penyimpanan");
+
+/**
+ * Relasi untuk daftar dan detail karya. Data reviewer TIDAK pernah ikut (double blind, BR-13).
+ */
+const RELASI_KARYA = [
+  {
+    model: db.User,
+    as: "penulis",
+    attributes: ["nama"],
+    include: [{ model: db.Universitas, as: "universitas", attributes: ["id", "nama", "singkatan"] }]
+  },
+  { model: db.Kategori, as: "kategori", attributes: ["nama"] },
+  { model: db.JenisKarya, as: "jenis", attributes: ["nama"] }
+];
+
+/** Mengubah hasil Sequelize menjadi objek datar yang sama untuk daftar dan detail. */
+function bentukKarya(karya) {
+  return {
+    id: karya.id,
+    judul: karya.judul,
+    abstrak: karya.abstrak,
+    tahun: karya.tahun,
+    status: karya.status,
+    kategori_id: karya.kategori_id,
+    kategori: karya.kategori.nama,
+    jenis_id: karya.jenis_id,
+    jenis: karya.jenis.nama,
+    penulis: karya.penulis.nama,
+    universitas: karya.penulis.universitas.nama,
+    universitas_singkatan: karya.penulis.universitas.singkatan,
+    created_at: karya.created_at
+  };
+}
+
+/**
+ * Karya Disetujui boleh dilihat semua peran (REQ-15).
+ * Selain itu hanya pemiliknya, reviewer yang ditugaskan, atau admin.
+ * Peran ikut dicek karena id mahasiswa dan id reviewer berasal dari tabel berbeda.
+ */
+function bolehMelihat(karya, user) {
+  return (
+    karya.status === "Disetujui" ||
+    user.role === "admin" ||
+    (user.role === "mahasiswa" && karya.user_id === user.id) ||
+    (user.role === "reviewer" && karya.reviewer_id === user.id)
+  );
+}
 
 /**
  * Validasi form unggah/ubah karya (SRS REQ-23).
@@ -106,4 +153,104 @@ const store = async (req, res) => {
   }
 };
 
-module.exports = { store };
+/**
+ * GET /api/karya?q=&universitas=&jenis=&kategori=   (semua peran)
+ * Beranda: cari judul atau penulis, saring universitas, jenis, dan kategori (REQ-13, REQ-14).
+ * Hanya karya berstatus Disetujui (REQ-15).
+ */
+const index = async (req, res) => {
+  try {
+    const where = { status: "Disetujui" };
+
+    const q = teks(req.query.q);
+    if (q) {
+      where[Op.or] = [
+        { judul: { [Op.iLike]: `%${q}%` } },
+        { "$penulis.nama$": { [Op.iLike]: `%${q}%` } }
+      ];
+    }
+
+    // Filter berupa id. Kosong atau bukan angka berarti "Semua".
+    const universitasId = idDariParam(req.query.universitas);
+    const jenisId = idDariParam(req.query.jenis);
+    const kategoriId = idDariParam(req.query.kategori);
+    if (universitasId) where["$penulis.universitas_id$"] = universitasId;
+    if (jenisId) where.jenis_id = jenisId;
+    if (kategoriId) where.kategori_id = kategoriId;
+
+    const karya = await db.Karya.findAll({
+      include: RELASI_KARYA,
+      where,
+      order: [["created_at", "DESC"], ["id", "DESC"]]
+    });
+    return sukses(res, 200, "Daftar karya", karya.map(bentukKarya));
+  } catch (error) {
+    console.error("karya.index:", error);
+    return gagal(res, 500, "Terjadi kesalahan pada server");
+  }
+};
+
+/**
+ * GET /api/karya/:id   (semua peran)
+ * Detail karya tanpa identitas reviewer (REQ-17). Karya yang belum Disetujui hanya bisa
+ * dilihat pemilik, reviewer yang ditugaskan, atau admin; selain itu dijawab 404.
+ */
+const show = async (req, res) => {
+  try {
+    const id = idDariParam(req.params.id);
+    const karya = id && (await db.Karya.findByPk(id, { include: RELASI_KARYA }));
+    if (!karya || !bolehMelihat(karya, req.user)) {
+      return gagal(res, 404, "Karya tidak ditemukan");
+    }
+
+    const data = bentukKarya(karya);
+
+    // BR-13: selama review, identitas penulis tidak ditampilkan kepada reviewer.
+    if (req.user.role === "reviewer" && karya.status !== "Disetujui") {
+      delete data.penulis;
+      delete data.universitas;
+      delete data.universitas_singkatan;
+    }
+
+    // REQ-30: mahasiswa perlu tahu apakah karya ini sudah ada di koleksinya.
+    if (req.user.role === "mahasiswa") {
+      const koleksi = await db.Koleksi.findOne({ where: { user_id: req.user.id, karya_id: id } });
+      data.koleksi_id = koleksi ? koleksi.id : null;
+    }
+
+    return sukses(res, 200, "Detail karya", data);
+  } catch (error) {
+    console.error("karya.show:", error);
+    return gagal(res, 500, "Terjadi kesalahan pada server");
+  }
+};
+
+/**
+ * GET /api/karya/:id/berkas   (semua peran yang boleh melihat karya)
+ * Mengirim file PDF untuk diunduh (REQ-19) atau dibaca reviewer yang ditugaskan (REQ-38).
+ * Nama file unduhan diambil dari judul, tanpa nama penulis, supaya PDF tetap anonim.
+ */
+const berkas = async (req, res) => {
+  try {
+    const id = idDariParam(req.params.id);
+    const karya = id && (await db.Karya.findByPk(id));
+    if (!karya || !bolehMelihat(karya, req.user)) {
+      return gagal(res, 404, "Karya tidak ditemukan");
+    }
+
+    const isi = await penyimpanan.bacaPdf(karya.berkas);
+    if (!isi) {
+      return gagal(res, 404, "File PDF tidak ditemukan di server");
+    }
+
+    const nama = (karya.judul.replace(/[^A-Za-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || `karya-${id}`).slice(0, 80);
+    res.setHeader("Content-Type", "application/pdf");
+    res.setHeader("Content-Disposition", `attachment; filename="${nama}.pdf"`);
+    return res.status(200).send(isi);
+  } catch (error) {
+    console.error("karya.berkas:", error);
+    return gagal(res, 500, "Terjadi kesalahan pada server");
+  }
+};
+
+module.exports = { index, show, berkas, store };
