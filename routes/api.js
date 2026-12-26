@@ -12,6 +12,7 @@ const karyaController = require("../controller/karyaController");
 const reviewController = require("../controller/reviewController");
 const koleksiController = require("../controller/koleksiController");
 const karyaPilihanController = require("../controller/karyaPilihanController");
+const dashboardController = require("../controller/dashboardController");
 
 // Auth (publik)
 router.post("/auth/register", authController.register);
@@ -77,5 +78,8 @@ router.get("/karya-pilihan", auth(), karyaPilihanController.index);
 router.post("/karya-pilihan", auth("admin"), karyaPilihanController.store);
 router.put("/karya-pilihan/:id", auth("admin"), karyaPilihanController.update);
 router.delete("/karya-pilihan/:id", auth("admin"), karyaPilihanController.destroy);
+
+// Admin: ringkasan dashboard
+router.get("/admin/stats", auth("admin"), dashboardController.stats);
 
 module.exports = router;

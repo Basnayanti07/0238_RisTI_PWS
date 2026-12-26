@@ -27,6 +27,7 @@ Proyek ini adalah tugas akhir mata kuliah **Pengembangan Web Service**, dibangun
 - [x] Review karya oleh reviewer: daftar tugas per status dan setujui/tolak dengan alasan (`/api/review/karya`)
 - [x] CRUDS Koleksi pribadi mahasiswa dengan catatan dan pencarian (`/api/koleksi`)
 - [x] CRUDS Karya Pilihan (banner Beranda) dengan lima warna tetap dan pencarian (`/api/karya-pilihan`)
+- [x] Dashboard admin: ringkasan jumlah universitas, reviewer, mahasiswa, dan karya per status (`GET /api/admin/stats`)
 
 ## Log Progres
 
