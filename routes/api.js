@@ -10,6 +10,7 @@ const jenisKaryaController = require("../controller/jenisKaryaController");
 const reviewerController = require("../controller/reviewerController");
 const karyaController = require("../controller/karyaController");
 const reviewController = require("../controller/reviewController");
+const koleksiController = require("../controller/koleksiController");
 
 // Auth (publik)
 router.post("/auth/register", authController.register);
@@ -63,5 +64,11 @@ router.delete("/karya/:id", auth("mahasiswa"), karyaController.destroy);
 // Review karya oleh reviewer
 router.get("/review/karya", auth("reviewer"), reviewController.index);
 router.patch("/review/karya/:id/status", auth("reviewer"), reviewController.ubahStatus);
+
+// Koleksi pribadi mahasiswa
+router.get("/koleksi", auth("mahasiswa"), koleksiController.index);
+router.post("/koleksi", auth("mahasiswa"), koleksiController.store);
+router.put("/koleksi/:id", auth("mahasiswa"), koleksiController.update);
+router.delete("/koleksi/:id", auth("mahasiswa"), koleksiController.destroy);
 
 module.exports = router;

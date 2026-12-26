@@ -25,6 +25,7 @@ Proyek ini adalah tugas akhir mata kuliah **Pengembangan Web Service**, dibangun
 - [x] Daftar, pencarian, filter, detail, dan unduh PDF karya Disetujui (`GET /api/karya`, `/api/karya/:id`, `/api/karya/:id/berkas`)
 - [x] Karya Saya: daftar dengan status, ubah (status kembali Menunggu), dan hapus beserta file (`/api/karya/saya`, `PUT/DELETE /api/karya/:id`)
 - [x] Review karya oleh reviewer: daftar tugas per status dan setujui/tolak dengan alasan (`/api/review/karya`)
+- [x] CRUDS Koleksi pribadi mahasiswa dengan catatan dan pencarian (`/api/koleksi`)
 
 ## Log Progres
 
