@@ -2,11 +2,13 @@ const express = require("express");
 const router = express.Router();
 
 const auth = require("../middleware/authMiddleware");
+const { uploadPdf } = require("../middleware/uploadMiddleware");
 const authController = require("../controller/authController");
 const universitasController = require("../controller/universitasController");
 const kategoriController = require("../controller/kategoriController");
 const jenisKaryaController = require("../controller/jenisKaryaController");
 const reviewerController = require("../controller/reviewerController");
+const karyaController = require("../controller/karyaController");
 
 // Auth (publik)
 router.post("/auth/register", authController.register);
@@ -47,5 +49,8 @@ router.get("/admin/reviewer/:id", auth("admin"), reviewerController.show);
 router.post("/admin/reviewer", auth("admin"), reviewerController.store);
 router.put("/admin/reviewer/:id", auth("admin"), reviewerController.update);
 router.delete("/admin/reviewer/:id", auth("admin"), reviewerController.destroy);
+
+// Karya
+router.post("/karya", auth("mahasiswa"), uploadPdf, karyaController.store);
 
 module.exports = router;
