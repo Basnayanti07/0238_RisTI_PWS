@@ -32,6 +32,7 @@ Proyek ini adalah tugas akhir mata kuliah **Pengembangan Web Service**, dibangun
 - [x] Setup Swagger UI di /api-docs dan dokumentasi endpoint Auth
 - [x] Dokumentasi Swagger untuk semua endpoint (44 operasi)
 - [x] Chatbot POST /api/chatbot (OpenRouter) yang menjawab dari karya Disetujui
+- [x] Halaman chat /chatbot untuk demo chatbot di browser
 
 ## Log Progres
 

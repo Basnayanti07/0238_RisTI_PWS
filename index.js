@@ -4,6 +4,7 @@ const connectDatabase = require("./config/db");
 const { gagal } = require("./helpers/respon");
 const swaggerUi = require("swagger-ui-express");
 const swaggerDocument = require("./docs/swagger");
+const halamanChatbot = require("./views/chatbotPage");
 
 const app = express();
 
@@ -32,6 +33,11 @@ app.use(
     customJs: [`${CDN_SWAGGER}/swagger-ui-bundle.js`, `${CDN_SWAGGER}/swagger-ui-standalone-preset.js`]
   })
 );
+
+// Halaman chat untuk demo chatbot di browser (tidak butuh database).
+app.get("/chatbot", (req, res) => {
+  res.type("html").send(halamanChatbot);
+});
 
 // Pola Praktikum 10: database disiapkan sekali pada request pertama,
 // karena di Vercel aplikasi tidak memiliki tahap "server start" yang tetap.
