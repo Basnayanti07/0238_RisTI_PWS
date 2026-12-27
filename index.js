@@ -2,9 +2,9 @@ require("dotenv").config({ quiet: true });
 const express = require("express");
 const connectDatabase = require("./config/db");
 const { gagal } = require("./helpers/respon");
-const swaggerUi = require("swagger-ui-express");
 const swaggerDocument = require("./docs/swagger");
 const halamanChatbot = require("./views/chatbotPage");
+const halamanSwagger = require("./views/swaggerPage");
 
 const app = express();
 
@@ -20,19 +20,14 @@ app.use((req, res, next) => {
 });
 
 
-// Dokumentasi Swagger. Diletakkan sebelum koneksi database supaya tetap bisa dibuka
-// walaupun database sedang bermasalah. Aset tampilan diambil dari CDN karena di Vercel
-// file statis dari node_modules sering tidak ikut ter-deploy.
-const CDN_SWAGGER = "https://cdn.jsdelivr.net/npm/swagger-ui-dist@5";
-app.use(
-  "/api-docs",
-  swaggerUi.serve,
-  swaggerUi.setup(swaggerDocument, {
-    customSiteTitle: "RisTI API Docs",
-    customCssUrl: `${CDN_SWAGGER}/swagger-ui.css`,
-    customJs: [`${CDN_SWAGGER}/swagger-ui-bundle.js`, `${CDN_SWAGGER}/swagger-ui-standalone-preset.js`]
-  })
-);
+// Dokumentasi Swagger. Dilayani sebelum koneksi database supaya tetap bisa dibuka
+// walaupun database sedang bermasalah. Tampilan Swagger UI diambil dari CDN (lihat views/swaggerPage.js).
+app.get("/api-docs.json", (req, res) => {
+  res.json(swaggerDocument);
+});
+app.get(["/api-docs", "/api-docs/"], (req, res) => {
+  res.type("html").send(halamanSwagger);
+});
 
 // Halaman chat untuk demo chatbot di browser (tidak butuh database).
 app.get("/chatbot", (req, res) => {
