@@ -23,7 +23,7 @@ async function seed() {
     throw new Error("Isi ADMIN_EMAIL dan ADMIN_PASSWORD (minimal 8 karakter) di file .env");
   }
 
-  await connectDatabase();
+  await connectDatabase({ sync: true });
 
   // findOrCreate membuat seeder aman dijalankan berulang kali (tidak membuat data ganda).
   let universitasBaru = 0;
