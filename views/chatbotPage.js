@@ -69,6 +69,9 @@ module.exports = `<!DOCTYPE html>
     let accessToken = null;
     let refreshToken = null;
 
+    // Riwayat percakapan (seperti array "messages" di praktikum chatbot) supaya AI paham pertanyaan lanjutan.
+    let riwayatChat = [];
+
     const el = (id) => document.getElementById(id);
 
     // Teks dari server dan AI selalu dimasukkan lewat textContent (bukan innerHTML) supaya aman dari XSS.
@@ -85,6 +88,7 @@ module.exports = `<!DOCTYPE html>
       el("bagianMasuk").classList.add("tersembunyi");
       el("bagianChat").classList.remove("tersembunyi");
       el("riwayat").textContent = "";
+      riwayatChat = [];
       tambahPesan("Halo " + nama + "! Mau cari karya tentang apa?", "bot");
       el("pesan").focus();
     }
@@ -127,7 +131,8 @@ module.exports = `<!DOCTYPE html>
     el("formChat").addEventListener("submit", async (e) => {
       e.preventDefault();
       const pesan = el("pesan").value.trim();
-      if (!pesan) return;
+      // Jangan kirim pesan baru selagi jawaban sebelumnya belum datang.
+      if (!pesan || el("tombolKirim").disabled) return;
       tambahPesan(pesan, "pengguna");
       el("pesan").value = "";
       el("tombolKirim").disabled = true;
@@ -136,7 +141,7 @@ module.exports = `<!DOCTYPE html>
         const res = await fetch("/api/chatbot", {
           method: "POST",
           headers: { "Content-Type": "application/json", Authorization: "Bearer " + accessToken },
-          body: JSON.stringify({ pesan })
+          body: JSON.stringify({ pesan, riwayat: riwayatChat })
         });
         const hasil = await res.json();
         if (res.status === 401) {
@@ -148,6 +153,8 @@ module.exports = `<!DOCTYPE html>
           return;
         }
         tambahPesan(hasil.data.jawaban, "bot");
+        // Hanya percakapan yang berhasil yang disimpan ke riwayat.
+        riwayatChat.push({ role: "user", content: pesan }, { role: "assistant", content: hasil.data.jawaban });
       } catch (err) {
         tambahPesan("Server tidak dapat dihubungi", "galat");
       } finally {

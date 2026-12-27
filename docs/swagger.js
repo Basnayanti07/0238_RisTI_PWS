@@ -391,11 +391,28 @@ module.exports = {
     "/api/chatbot": {
       post: {
         tags: ["Chatbot"], summary: "Tanya chatbot tentang karya di RisTI", security: login,
-        requestBody: bodyJson({ pesan: { type: "string", example: "Ada karya tentang rekayasa perangkat lunak?" } }, ["pesan"]),
+                requestBody: bodyJson(
+          {
+            pesan: { type: "string", example: "Ada karya tentang rekayasa perangkat lunak?" },
+            riwayat: {
+              type: "array",
+              description: "Opsional. Percakapan sebelumnya (maksimal 10 pesan terakhir dipakai)",
+              items: {
+                type: "object",
+                properties: {
+                  role: { type: "string", enum: ["user", "assistant"] },
+                  content: { type: "string" }
+                }
+              },
+              example: []
+            }
+          },
+          ["pesan"]
+        ),
         responses: respons({
           200: "Jawaban chatbot",
           401: "Belum login",
-          422: "Pesan kosong atau lebih dari 500 karakter",
+          422: "Pesan kosong, lebih dari 500 karakter, atau format riwayat salah",
           502: "Layanan AI sedang bermasalah",
           503: "API key OpenRouter belum diisi",
           504: "Layanan AI terlalu lama merespons"
