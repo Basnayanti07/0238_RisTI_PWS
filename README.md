@@ -30,6 +30,8 @@ Proyek ini adalah tugas akhir mata kuliah **Pengembangan Web Service**, dibangun
 - [x] Dashboard admin: ringkasan jumlah universitas, reviewer, mahasiswa, dan karya per status (`GET /api/admin/stats`)
 - [x] Penanganan error global: 404 JSON, JSON tidak valid (400), body terlalu besar (413), dan error server (500)
 - [x] Setup Swagger UI di /api-docs dan dokumentasi endpoint Auth
+- [x] Dokumentasi Swagger untuk semua endpoint (44 operasi)
+- [x] Chatbot POST /api/chatbot (OpenRouter) yang menjawab dari karya Disetujui
 
 ## Log Progres
 

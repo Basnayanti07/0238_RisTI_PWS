@@ -13,6 +13,7 @@ const reviewController = require("../controller/reviewController");
 const koleksiController = require("../controller/koleksiController");
 const karyaPilihanController = require("../controller/karyaPilihanController");
 const dashboardController = require("../controller/dashboardController");
+const chatbotController = require("../controller/chatbotController");
 
 // Auth (publik)
 router.post("/auth/register", authController.register);
@@ -81,5 +82,9 @@ router.delete("/karya-pilihan/:id", auth("admin"), karyaPilihanController.destro
 
 // Admin: ringkasan dashboard
 router.get("/admin/stats", auth("admin"), dashboardController.stats);
+
+
+// Chatbot (fitur tambahan): semua role yang sudah login
+router.post("/chatbot", auth(), chatbotController.tanya);
 
 module.exports = router;
