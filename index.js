@@ -2,11 +2,28 @@ require("dotenv").config({ quiet: true });
 const express = require("express");
 const connectDatabase = require("./config/db");
 const { gagal } = require("./helpers/respon");
+const swaggerUi = require("swagger-ui-express");
+const swaggerDocument = require("./docs/swagger");
 
 const app = express();
 
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
+
+
+// Dokumentasi Swagger. Diletakkan sebelum koneksi database supaya tetap bisa dibuka
+// walaupun database sedang bermasalah. Aset tampilan diambil dari CDN karena di Vercel
+// file statis dari node_modules sering tidak ikut ter-deploy.
+const CDN_SWAGGER = "https://cdn.jsdelivr.net/npm/swagger-ui-dist@5";
+app.use(
+  "/api-docs",
+  swaggerUi.serve,
+  swaggerUi.setup(swaggerDocument, {
+    customSiteTitle: "RisTI API Docs",
+    customCssUrl: `${CDN_SWAGGER}/swagger-ui.css`,
+    customJs: [`${CDN_SWAGGER}/swagger-ui-bundle.js`, `${CDN_SWAGGER}/swagger-ui-standalone-preset.js`]
+  })
+);
 
 // Pola Praktikum 10: database disiapkan sekali pada request pertama,
 // karena di Vercel aplikasi tidak memiliki tahap "server start" yang tetap.
