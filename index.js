@@ -11,6 +11,14 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
 
+// Di Express 5, req.body bernilai undefined jika request tidak membawa body.
+// Dijadikan objek kosong supaya controller tidak error (500) dan bisa membalas 422.
+app.use((req, res, next) => {
+  if (req.body === undefined) req.body = {};
+  next();
+});
+
+
 // Dokumentasi Swagger. Diletakkan sebelum koneksi database supaya tetap bisa dibuka
 // walaupun database sedang bermasalah. Aset tampilan diambil dari CDN karena di Vercel
 // file statis dari node_modules sering tidak ikut ter-deploy.
