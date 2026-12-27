@@ -9,7 +9,7 @@
 | API (Vercel) | https://0238-risti-pws.vercel.app |
 | Dokumentasi Swagger | https://0238-risti-pws.vercel.app/api-docs |
 | Halaman demo chatbot | https://0238-risti-pws.vercel.app/chatbot |
-| ERD dan Use Case (Google Docs) | *(link menyusul)* |
+| ERD dan Use Case (Google Docs) | https://docs.google.com/document/d/1wKsIMW81Reye6UGPQdJM2ARZwKylfRxdq-ZbNyZ-x30/edit?usp=sharing |
 
 ## Fitur Utama
 
@@ -170,3 +170,4 @@ Endpoint pendukung: `GET /` (status API), `GET /api-docs` (Swagger), `GET /api-d
 - **Jumat, 25 Desember 2026**: setup proyek Express, koneksi PostgreSQL dengan Sequelize, 9 model dan relasi, seeder data awal, autentikasi (register, login, refresh token, logout, middleware role), serta CRUDS universitas, kategori, dan jenis karya.
 - **Sabtu, 26 Desember 2026**: CRUDS reviewer, upload PDF dengan Multer, unggah karya dengan pemilihan reviewer otomatis, daftar/cari/detail/unduh karya, Karya Saya (ubah dan hapus), review setujui/tolak, koleksi, karya pilihan, dashboard admin, dan error handler global.
 - **Minggu, 27 Desember 2026**: dokumentasi Swagger di `/api-docs` untuk semua endpoint (dokumentasi lengkap ikut tergabung di commit chatbot `56f1eab`), perbaikan request tanpa body agar tidak error 500, chatbot `POST /api/chatbot` dengan OpenRouter dan halaman demo `/chatbot`, penyimpanan PDF di Supabase Storage, serta deploy ke Vercel dengan database Supabase (seeder dijalankan ke database online). Dua masalah deploy diperbaiki: (1) "Unknown constraint error" karena beberapa instance Vercel menjalankan `sync({ alter: true })` bersamaan, sehingga sinkronisasi tabel di production kini hanya lewat seeder; (2) Swagger UI kosong karena browser memblokir file CSS/JS dari CDN, sehingga file tersebut kini dilayani dari domain sendiri.
+- **Senin, 28 Desember 2026**: chatbot mengingat riwayat percakapan (pola praktikum chatbot) dan penyesuaian batas token serta waktu tunggu untuk model gratis, uji alur lengkap di Vercel (admin, registrasi, unggah PDF, tolak dengan alasan, setujui, Beranda, unduh, chatbot), README lengkap, serta ERD dan Use Case di Google Docs.
