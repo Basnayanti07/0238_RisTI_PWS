@@ -2,9 +2,7 @@ require("dotenv").config({ quiet: true });
 const express = require("express");
 const connectDatabase = require("./config/db");
 const { gagal } = require("./helpers/respon");
-const swaggerDocument = require("./docs/swagger");
 const halamanChatbot = require("./views/chatbotPage");
-const halamanSwagger = require("./views/swaggerPage");
 
 const app = express();
 
@@ -20,14 +18,9 @@ app.use((req, res, next) => {
 });
 
 
-// Dokumentasi Swagger. Dilayani sebelum koneksi database supaya tetap bisa dibuka
-// walaupun database sedang bermasalah. Tampilan Swagger UI diambil dari CDN (lihat views/swaggerPage.js).
-app.get("/api-docs.json", (req, res) => {
-  res.json(swaggerDocument);
-});
-app.get(["/api-docs", "/api-docs/"], (req, res) => {
-  res.type("html").send(halamanSwagger);
-});
+// Dokumentasi Swagger (/api-docs). Dipasang sebelum koneksi database supaya tetap bisa
+// dibuka walaupun database sedang bermasalah. Detailnya ada di docs/swaggerUi.js.
+app.use(require("./docs/swaggerUi"));
 
 // Halaman chat untuk demo chatbot di browser (tidak butuh database).
 app.get("/chatbot", (req, res) => {
