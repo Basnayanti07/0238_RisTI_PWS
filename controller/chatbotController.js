@@ -12,7 +12,7 @@ const OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions";
 const MAKS_PESAN = 500; // panjang maksimal pertanyaan
 const MAKS_KARYA = 50; // jumlah karya terbaru yang dikirim sebagai konteks
 const MAKS_ABSTRAK = 300; // abstrak dipotong supaya prompt tidak terlalu panjang
-const BATAS_WAKTU_MS = 25000; // AI dianggap gagal jika lebih dari 25 detik
+const BATAS_WAKTU_MS = 45000; // model gratis kadang lambat; AI dianggap gagal jika lebih dari 45 detik
 const MAKS_RIWAYAT = 10; // pesan sebelumnya yang ikut dikirim (pola "messages" di praktikum chatbot)
 const MAKS_ISI_RIWAYAT = 2000;
 
@@ -132,7 +132,7 @@ const tanya = async (req, res) => {
           ...riwayat,
           { role: "user", content: pesan }
         ],
-        max_tokens: 600,
+        max_tokens: 1000,
         temperature: 0.3
       }),
       signal: AbortSignal.timeout(BATAS_WAKTU_MS)
