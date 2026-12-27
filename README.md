@@ -33,6 +33,8 @@ Proyek ini adalah tugas akhir mata kuliah **Pengembangan Web Service**, dibangun
 - [x] Dokumentasi Swagger untuk semua endpoint (44 operasi)
 - [x] Chatbot POST /api/chatbot (OpenRouter) yang menjawab dari karya Disetujui
 - [x] Halaman chat /chatbot untuk demo chatbot di browser
+- [x] Penyimpanan PDF di Supabase Storage (fallback folder lokal saat development)
+- [x] Deploy ke Vercel + database dan storage Supabase: https://0238-risti-pws.vercel.app
 
 ## Log Progres
 
